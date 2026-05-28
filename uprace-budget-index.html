@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UpRace Budget Tracker 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0F1F3D;
+  --navy-mid: #1E3A5F;
+  --navy-light: #2E5899;
+  --accent: #FF6B35;
+  --accent-soft: #FF8C5A;
+  --gold: #F0B429;
+  --green: #0E9F6E;
+  --green-soft: #D1FAE5;
+  --red: #E02424;
+  --red-soft: #FDE8E8;
+  --yellow-soft: #FEF3C7;
+  --bg: #F0F4F8;
+  --surface: #FFFFFF;
+  --surface2: #F8FAFC;
+  --border: #E2E8F0;
+  --text: #1A202C;
+  --text-mid: #4A5568;
+  --text-soft: #718096;
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+  --radius: 12px;
+  --shadow: 0 4px 24px rgba(15,31,61,0.08);
+  --shadow-lg: 0 8px 40px rgba(15,31,61,0.14);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+.app-header {
+  background: var(--navy);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.25);
+}
+.app-header .logo {
+  display: flex; align-items: center; gap: 10px;
+}
+.app-header .logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.app-header .logo-text {
+  font-family: var(--mono);
+  font-size: 13px; font-weight: 700;
+  color: #fff; letter-spacing: 0.05em;
+}
+.app-header .logo-sub {
+  font-size: 10px; color: rgba(255,255,255,0.45);
+  font-family: var(--mono); letter-spacing: 0.08em;
+}
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.btn-header {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.8);
+  padding: 6px 14px; border-radius: 8px;
+  font-family: var(--sans); font-size: 12px; font-weight: 500;
+  cursor: pointer; transition: all .15s;
+}
+.btn-header:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.btn-header.accent {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.btn-header.accent:hover { background: var(--accent-soft); }
+
+/* ── SYNC STATUS ── */
+.sync-bar {
+  background: var(--navy-mid);
+  padding: 6px 32px;
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: rgba(255,255,255,0.55);
+  font-family: var(--mono);
+}
+.sync-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #888; transition: background .3s;
+}
+.sync-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.sync-dot.err { background: var(--red); box-shadow: 0 0 6px var(--red); }
+.sync-dot.loading { background: var(--gold); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* ── LAYOUT ── */
+.app-body { display: flex; height: calc(100vh - 88px); }
+
+/* ── SIDEBAR TABS ── */
+.sidebar {
+  width: 200px; min-width: 200px;
+  background: var(--navy);
+  padding: 20px 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.tab-btn {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 20px;
+  color: rgba(255,255,255,0.5);
+  background: none; border: none;
+  cursor: pointer; text-align: left;
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  transition: all .15s; border-left: 3px solid transparent;
+  width: 100%;
+}
+.tab-btn:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.05); }
+.tab-btn.active {
+  color: #fff; background: rgba(255,255,255,0.08);
+  border-left-color: var(--accent);
+}
+.tab-btn .tab-icon { font-size: 16px; width: 20px; text-align: center; }
+.sidebar-footer {
+  margin-top: auto; padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.api-status-label {
+  font-size: 10px; color: rgba(255,255,255,0.35);
+  font-family: var(--mono); margin-bottom: 6px;
+}
+.api-url-display {
+  font-size: 10px; color: rgba(255,255,255,0.5);
+  font-family: var(--mono); word-break: break-all;
+  line-height: 1.4;
+}
+
+/* ── MAIN CONTENT ── */
+.main { flex: 1; overflow-y: auto; }
+.panel { display: none; padding: 28px 32px; }
+.panel.active { display: block; }
+.panel-title {
+  font-family: var(--mono);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--text-soft); text-transform: uppercase; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.panel-title::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ── KPI CARDS ── */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+.kpi-card {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow);
+  border-top: 3px solid transparent;
+  transition: transform .2s, box-shadow .2s;
+}
+.kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.kpi-card.blue { border-top-color: var(--navy-light); }
+.kpi-card.orange { border-top-color: var(--accent); }
+.kpi-card.navy { border-top-color: var(--navy); }
+.kpi-card.green { border-top-color: var(--green); }
+.kpi-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--text-soft); text-transform: uppercase; margin-bottom: 8px;
+  font-family: var(--mono);
+}
+.kpi-value {
+  font-family: var(--mono); font-size: 22px; font-weight: 700;
+  color: var(--text); line-height: 1;
+}
+.kpi-sub { font-size: 11px; color: var(--text-soft); margin-top: 4px; }
+
+/* ── TABLES ── */
+.table-wrapper {
+  background: var(--surface); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden; margin-bottom: 24px;
+}
+.table-header {
+  padding: 16px 20px; background: var(--navy);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.table-header h3 {
+  font-family: var(--mono); font-size: 12px; font-weight: 700;
+  color: #fff; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead tr { background: #F8FAFC; }
+thead th {
+  padding: 10px 14px; text-align: left;
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.06em;
+  border-bottom: 2px solid var(--border); white-space: nowrap;
+}
+tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+tbody tr:hover { background: #F8FBFF; }
+tbody tr:last-child { border-bottom: none; }
+tbody td {
+  padding: 11px 14px; color: var(--text);
+  vertical-align: middle;
+}
+.td-mono { font-family: var(--mono); font-size: 12px; }
+.td-right { text-align: right; }
+.td-center { text-align: center; }
+
+/* ── BADGES / STATUS ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 20px;
+  font-size: 11px; font-weight: 600; white-space: nowrap;
+}
+.badge-green { background: var(--green-soft); color: #065F46; }
+.badge-red { background: var(--red-soft); color: #9B1C1C; }
+.badge-yellow { background: var(--yellow-soft); color: #92400E; }
+.badge-gray { background: #F1F5F9; color: #475569; }
+.badge-blue { background: #EFF6FF; color: #1E40AF; }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap { width: 80px; }
+.progress-track {
+  height: 6px; background: var(--border); border-radius: 99px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 99px; transition: width .4s;
+  background: var(--green);
+}
+.progress-fill.warn { background: var(--gold); }
+.progress-fill.over { background: var(--red); }
+.progress-label { font-size: 10px; color: var(--text-soft); margin-top: 3px; font-family: var(--mono); }
+
+/* ── FORMS / INPUTS ── */
+.form-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.form-grid-2 { grid-template-columns: repeat(2,1fr); }
+.form-grid-full { grid-column: 1/-1; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--text-soft); font-family: var(--mono);
+}
+.form-group input, .form-group select, .form-group textarea {
+  padding: 9px 12px; border: 1.5px solid var(--border);
+  border-radius: 8px; font-family: var(--sans); font-size: 13px;
+  background: var(--surface2); color: var(--text);
+  transition: border .15s, box-shadow .15s; outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--navy-light);
+  box-shadow: 0 0 0 3px rgba(46,88,153,0.12);
+}
+.form-group textarea { resize: vertical; min-height: 72px; }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 9px 18px; border-radius: 8px; border: none;
+  font-family: var(--sans); font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all .15s; display: inline-flex;
+  align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-primary:hover { background: var(--navy-mid); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--accent-soft); }
+.btn-ghost {
+  background: none; color: var(--text-mid);
+  border: 1.5px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); }
+.btn-danger { background: var(--red-soft); color: var(--red); border: 1.5px solid #FCA5A5; }
+.btn-danger:hover { background: #FECACA; }
+.btn-sm { padding: 5px 10px; font-size: 11px; }
+.btn-icon { padding: 6px 8px; }
+
+/* ── MODALS ── */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(15,31,61,0.55);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; opacity: 0; pointer-events: none;
+  transition: opacity .2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface); border-radius: 16px;
+  box-shadow: var(--shadow-lg); width: 680px; max-width: 95vw;
+  max-height: 90vh; overflow-y: auto;
+  transform: translateY(16px); transition: transform .2s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-head {
+  padding: 20px 24px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.modal-head h2 { font-size: 16px; font-weight: 700; }
+.modal-body { padding: 20px 24px; }
+.modal-foot {
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+
+/* ── SETUP CARD ── */
+.setup-card {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 32px; box-shadow: var(--shadow); max-width: 700px;
+  margin: 0 auto;
+}
+.setup-card h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.setup-card p { color: var(--text-mid); font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+.steps-list { list-style: none; counter-reset: steps; margin-bottom: 24px; }
+.steps-list li {
+  counter-increment: steps;
+  display: flex; gap: 14px; margin-bottom: 14px; font-size: 13px; line-height: 1.5;
+}
+.steps-list li::before {
+  content: counter(steps);
+  min-width: 24px; height: 24px; border-radius: 50%;
+  background: var(--navy); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 11px; font-weight: 700; margin-top: 2px;
+}
+.code-block {
+  background: var(--navy); color: #E2E8F0;
+  border-radius: 8px; padding: 12px 16px;
+  font-family: var(--mono); font-size: 11px; line-height: 1.6;
+  overflow-x: auto; margin: 8px 0;
+}
+.code-block .hl { color: var(--gold); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 48px 24px;
+  color: var(--text-soft);
+}
+.empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ── TOAST ── */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px;
+  z-index: 9999; display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  background: var(--navy); color: #fff;
+  padding: 12px 18px; border-radius: 10px;
+  font-size: 13px; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 8px;
+  animation: toastIn .25s ease;
+  border-left: 4px solid var(--green);
+}
+.toast.err { border-left-color: var(--red); }
+.toast.warn { border-left-color: var(--gold); }
+@keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:none} }
+
+/* ── CHART PLACEHOLDER ── */
+.mini-chart {
+  display: flex; align-items: flex-end; gap: 4px; height: 50px; padding-top: 8px;
+}
+.bar {
+  flex: 1; border-radius: 3px 3px 0 0;
+  background: var(--navy-light); min-height: 4px; transition: height .4s;
+  position: relative; cursor: default;
+}
+.bar:hover::after {
+  content: attr(data-label);
+  position: absolute; bottom: calc(100% + 4px); left: 50%;
+  transform: translateX(-50%);
+  background: var(--navy); color: #fff;
+  padding: 3px 7px; border-radius: 5px; font-size: 10px;
+  white-space: nowrap; font-family: var(--mono);
+}
+
+/* ── SPRINT CHIPS ── */
+.sprint-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px;
+}
+.sprint-chip {
+  padding: 4px 12px; border-radius: 20px; font-size: 11px;
+  font-family: var(--mono); cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--surface2);
+  color: var(--text-mid); transition: all .15s;
+}
+.sprint-chip.active {
+  background: var(--navy); color: #fff; border-color: var(--navy);
+}
+.sprint-chip:hover:not(.active) { border-color: var(--navy-light); color: var(--navy); }
+
+/* scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E0; border-radius: 99px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="logo">
+    <div class="logo-icon">🏃</div>
+    <div>
+      <div class="logo-text">UPRACE BUDGET</div>
+      <div class="logo-sub">TRACKER 2026</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-header" onclick="exportCSV()">⬇ Export CSV</button>
+    <button class="btn-header accent" onclick="openModal('modal-add-expense')">+ Chi tiêu</button>
+  </div>
+</header>
+
+<div class="sync-bar">
+  <div class="sync-dot" id="syncDot"></div>
+  <span id="syncStatus">Chưa kết nối Google Sheets</span>
+  &nbsp;·&nbsp;
+  <span id="syncTime"></span>
+  <span style="margin-left:auto; cursor:pointer; color:rgba(255,255,255,0.4)" onclick="showTab('settings')">⚙ Cài đặt API</span>
+</div>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <button class="tab-btn active" onclick="showTab('dashboard')" data-tab="dashboard">
+      <span class="tab-icon">📊</span> Dashboard
+    </button>
+    <button class="tab-btn" onclick="showTab('expenses')" data-tab="expenses">
+      <span class="tab-icon">📋</span> Chi Tiêu
+    </button>
+    <button class="tab-btn" onclick="showTab('budget')" data-tab="budget">
+      <span class="tab-icon">💰</span> Ngân Sách
+    </button>
+    <button class="tab-btn" onclick="showTab('sprint')" data-tab="sprint">
+      <span class="tab-icon">📅</span> Sprint
+    </button>
+    <button class="tab-btn" onclick="showTab('vendors')" data-tab="vendors">
+      <span class="tab-icon">🤝</span> Vendors
+    </button>
+    <div style="margin-top:auto"></div>
+    <button class="tab-btn" onclick="showTab('settings')" data-tab="settings">
+      <span class="tab-icon">⚙️</span> Cài Đặt
+    </button>
+    <div class="sidebar-footer">
+      <div class="api-status-label">SHEETS API</div>
+      <div class="api-url-display" id="sidebarApiUrl">Chưa cấu hình</div>
+    </div>
+  </nav>
+
+  <!-- MAIN PANELS -->
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="panel-title">📊 Tổng Quan Ngân Sách</div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card blue">
+          <div class="kpi-label">Tổng Ngân Sách</div>
+          <div class="kpi-value" id="kpi-total">—</div>
+          <div class="kpi-sub">Kế hoạch dự án</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">Đã Chi Tiêu</div>
+          <div class="kpi-value" id="kpi-spent">—</div>
+          <div class="kpi-sub" id="kpi-spent-pct">— so với kế hoạch</div>
+        </div>
+        <div class="kpi-card navy">
+          <div class="kpi-label">Còn Lại</div>
+          <div class="kpi-value" id="kpi-remain">—</div>
+          <div class="kpi-sub" id="kpi-remain-label">Chưa có dữ liệu</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Sprint Hiện Tại</div>
+          <div class="kpi-value" id="kpi-sprint-spend">—</div>
+          <div class="kpi-sub" id="kpi-sprint-label">Sprint 5 (đang chạy)</div>
+        </div>
+      </div>
+
+      <!-- Category summary -->
+      <div class="table-wrapper">
+        <div class="table-header">
+          <h3>Theo Danh Mục</h3>
+          <div class="mini-chart" id="categoryChart"></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Danh Mục</th>
+                <th class="td-right">Kế Hoạch</th>
+                <th class="td-right">Thực Chi</th>
+                <th class="td-right">Còn Lại</th>
+                <th class="td-center">Tiến Độ</th>
+                <th class="td-center">Trạng Thái</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-category"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sprint summary -->
+      <div class="table-wrapper">
+        <div class="table-header"><h3>Theo Sprint</h3></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sprint</th>
+                <th>Thời Gian</th>
+                <th class="td-right">Kế Hoạch</th>
+                <th class="td-right">Thực Chi</th>
+                <th class="td-right">Còn Lại</th>
+                <th class="td-center">%</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-sprint-dash"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── EXPENSES ── -->
+    <div class="panel" id="panel-expenses">
+      <div class="panel-title">📋 Nhật Ký Chi Tiêu</div>
+
+      <div style="display:flex; gap:12px; margin-bottom:18px; flex-wrap:wrap;">
+        <div class="form-group" style="flex:1; min-width:160px;">
+          <label>Lọc Sprint</label>
+          <select id="filter-sprint" onchange="renderExpenses()">
+            <option value="">Tất cả Sprint</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:1; min-width:160px;">
+          <label>Lọc Danh Mục</label>
+          <select id="filter-cat" onchange="renderExpenses()">
+            <option value="">Tất cả</option>
+          </select>
+        </div>
+        <div class="form-group" style="flex:2; min-width:200px;">
+          <label>Tìm Kiếm</label>
+          <input type="text" id="search-exp" placeholder="Tìm mô tả, vendor..." oninput="renderExpenses()">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-accent" onclick="openModal('modal-add-expense')">+ Thêm</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="table-header">
+          <h3>Chi Tiêu</h3>
+          <span style="color:rgba(255,255,255,0.5); font-family:var(--mono); font-size:11px;" id="exp-count"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sprint</th>
+                <th>Danh Mục</th>
+                <th>Ngày</th>
+                <th>Mô Tả</th>
+                <th>Vendor</th>
+                <th class="td-right">Thành Tiền</th>
+                <th>Người PT</th>
+                <th class="td-center">Trạng Thái</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbl-expenses"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── BUDGET PLAN ── -->
+    <div class="panel" id="panel-budget">
+      <div class="panel-title">💰 Kế Hoạch Ngân Sách</div>
+      <div style="margin-bottom:16px; display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-ghost" onclick="resetBudgetForm()">↺ Reset</button>
+        <button class="btn btn-primary" onclick="saveBudget()">💾 Lưu Ngân Sách</button>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-header"><h3>Phân Bổ Ngân Sách Theo Danh Mục</h3></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Danh Mục</th>
+                <th class="td-right">Tổng Kế Hoạch (₫)</th>
+                <th class="td-right">Q1 Mar–Apr</th>
+                <th class="td-right">Q2 May–Jun</th>
+                <th class="td-right">Q3 Jul–Aug</th>
+                <th>Ghi Chú</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-budget-edit"></tbody>
+            <tfoot>
+              <tr style="background:#F8FAFC; font-weight:700;">
+                <td style="padding:12px 14px; font-family:var(--mono); font-size:12px;">TỔNG CỘNG</td>
+                <td class="td-right td-mono" id="bgt-total-sum" style="padding:12px 14px;">0 ₫</td>
+                <td class="td-right td-mono" id="bgt-q1-sum" style="padding:12px 14px;">0 ₫</td>
+                <td class="td-right td-mono" id="bgt-q2-sum" style="padding:12px 14px;">0 ₫</td>
+                <td class="td-right td-mono" id="bgt-q3-sum" style="padding:12px 14px;">0 ₫</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SPRINT BUDGET ── -->
+    <div class="panel" id="panel-sprint">
+      <div class="panel-title">📅 Ngân Sách Theo Sprint</div>
+      <div class="table-wrapper">
+        <div class="table-header"><h3>13 Sprints — 02/03 → 28/08/2026</h3></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Sprint</th>
+                <th>Thời Gian</th>
+                <th class="td-right">Ngân Sách KH</th>
+                <th class="td-right">Thực Chi</th>
+                <th class="td-right">Chênh Lệch</th>
+                <th class="td-center">%</th>
+                <th>Sprint Goal</th>
+                <th>Ghi Chú</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-sprint"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── VENDORS ── -->
+    <div class="panel" id="panel-vendors">
+      <div class="panel-title">🤝 Vendors & Hợp Đồng</div>
+      <div style="margin-bottom:16px; display:flex; justify-content:flex-end;">
+        <button class="btn btn-accent" onclick="openModal('modal-add-vendor')">+ Thêm Vendor</button>
+      </div>
+      <div class="table-wrapper">
+        <div class="table-header"><h3>Danh Sách Vendor</h3></div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th>Loại</th>
+                <th>Từ</th>
+                <th>Đến</th>
+                <th class="td-right">Giá Trị</th>
+                <th>Người PT</th>
+                <th class="td-center">Trạng Thái</th>
+                <th>Ghi Chú</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-vendors"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="panel" id="panel-settings">
+      <div class="panel-title">⚙️ Cài Đặt</div>
+      <div class="setup-card">
+        <h2>Kết Nối Google Sheets</h2>
+        <p>Dữ liệu được lưu trực tiếp vào Google Sheets của bạn thông qua Apps Script Web App. Chỉ cần setup <strong>một lần</strong>.</p>
+
+        <ol class="steps-list">
+          <li>Mở <strong>Google Sheets</strong> → tạo spreadsheet mới → đặt tên <em>"UpRace Budget 2026"</em></li>
+          <li>Vào menu <strong>Extensions → Apps Script</strong></li>
+          <li>Xóa code mặc định, paste nội dung file <code>apps-script.js</code> đính kèm</li>
+          <li>Click <strong>Deploy → New deployment</strong> → chọn type <em>Web app</em></li>
+          <li>
+            Cấu hình:
+            <div class="code-block">
+              Execute as: <span class="hl">Me</span><br>
+              Who has access: <span class="hl">Anyone</span>
+            </div>
+          </li>
+          <li>Click <strong>Deploy</strong> → Copy URL → Paste vào ô bên dưới</li>
+        </ol>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label>Apps Script Web App URL</label>
+          <input type="text" id="api-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+            value="">
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveApiUrl()">💾 Lưu & Kết Nối</button>
+          <button class="btn btn-ghost" onclick="testConnection()">🔍 Test Kết Nối</button>
+          <button class="btn btn-ghost" onclick="loadData()">⟳ Sync Dữ Liệu</button>
+        </div>
+
+        <div style="margin-top:28px; padding-top:20px; border-top:1px solid var(--border);">
+          <h3 style="font-size:14px; margin-bottom:12px;">Hoặc dùng localStorage (offline, không sync)</h3>
+          <p style="font-size:13px; color:var(--text-mid); margin-bottom:12px;">
+            Nếu chưa setup Google Sheets, app vẫn hoạt động bằng localStorage trong trình duyệt.
+            <br>Dữ liệu sẽ mất nếu clear browser cache.
+          </p>
+          <button class="btn btn-ghost" onclick="clearAndReset()">🗑 Xóa Tất Cả Dữ Liệu Local</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── MODAL: ADD EXPENSE ── -->
+<div class="modal-overlay" id="modal-add-expense">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="expense-modal-title">➕ Thêm Chi Tiêu</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeModal('modal-add-expense')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="exp-edit-id">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Sprint *</label>
+          <select id="exp-sprint">
+            <option value="">Chọn Sprint</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Danh Mục *</label>
+          <select id="exp-cat">
+            <option value="">Chọn danh mục</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Ngày Chi *</label>
+          <input type="date" id="exp-date">
+        </div>
+        <div class="form-group form-grid-full">
+          <label>Mô Tả *</label>
+          <input type="text" id="exp-desc" placeholder="Ví dụ: Jira subscription tháng 5">
+        </div>
+        <div class="form-group">
+          <label>Vendor</label>
+          <input type="text" id="exp-vendor" placeholder="Atlassian, AWS...">
+        </div>
+        <div class="form-group">
+          <label>Loại Chi Phí</label>
+          <select id="exp-type">
+            <option>Subscription</option>
+            <option>API</option>
+            <option>Cloud</option>
+            <option>Contractor</option>
+            <option>One-time</option>
+            <option>Khác</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Người Phụ Trách</label>
+          <select id="exp-owner">
+            <option>Minh</option>
+            <option>Phúc</option>
+            <option>Thông</option>
+            <option>Anh Đức</option>
+            <option>Cường</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Số Lượng</label>
+          <input type="number" id="exp-qty" value="1" min="0" step="any" oninput="calcTotal()">
+        </div>
+        <div class="form-group">
+          <label>Đơn Giá (₫)</label>
+          <input type="number" id="exp-price" value="0" min="0" oninput="calcTotal()">
+        </div>
+        <div class="form-group">
+          <label>Thành Tiền</label>
+          <input type="text" id="exp-total-display" readonly style="background:#F1F5F9; font-family:var(--mono); font-weight:700;">
+        </div>
+        <div class="form-group">
+          <label>Trạng Thái</label>
+          <select id="exp-status">
+            <option>✅ Hoàn thành</option>
+            <option>🔲 Chưa xác nhận</option>
+            <option>⏳ Đang xử lý</option>
+            <option>⛔ Hủy bỏ</option>
+          </select>
+        </div>
+        <div class="form-group form-grid-full">
+          <label>Ghi Chú</label>
+          <textarea id="exp-notes" placeholder="Ghi chú thêm..."></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-expense')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveExpense()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: ADD VENDOR ── -->
+<div class="modal-overlay" id="modal-add-vendor">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>🤝 Thêm Vendor</h2>
+      <button class="btn btn-ghost btn-sm btn-icon" onclick="closeModal('modal-add-vendor')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Vendor *</label>
+          <input type="text" id="v-name">
+        </div>
+        <div class="form-group">
+          <label>Loại Dịch Vụ</label>
+          <select id="v-type">
+            <option>Third-party APIs</option>
+            <option>Tools & Licenses</option>
+            <option>Infrastructure (Hạ tầng)</option>
+            <option>Personnel (Nhân sự)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Người Quản Lý</label>
+          <input type="text" id="v-owner" value="Minh">
+        </div>
+        <div class="form-group">
+          <label>Từ Ngày</label>
+          <input type="date" id="v-from">
+        </div>
+        <div class="form-group">
+          <label>Đến Ngày</label>
+          <input type="date" id="v-to">
+        </div>
+        <div class="form-group">
+          <label>Giá Trị (₫)</label>
+          <input type="number" id="v-value" value="0" min="0">
+        </div>
+        <div class="form-group">
+          <label>Trạng Thái</label>
+          <select id="v-status">
+            <option>✅ Active</option>
+            <option>🔲 Pending</option>
+            <option>⛔ Blocked</option>
+            <option>🔲 Evaluating</option>
+            <option>🔲 Hiring</option>
+          </select>
+        </div>
+        <div class="form-group form-grid-full">
+          <label>Ghi Chú</label>
+          <input type="text" id="v-notes">
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-vendor')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveVendor()">💾 Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+const CATEGORIES = [
+  "Personnel (Nhân sự)",
+  "Infrastructure (Hạ tầng)",
+  "Third-party APIs",
+  "Tools & Licenses",
+  "Testing & QC",
+  "Marketing & Launch",
+  "Contingency (Dự phòng)",
+];
+
+const SPRINTS = Array.from({length:13},(_,i)=>`Sprint ${i+1}`);
+
+const SPRINT_META = [
+  {sprint:"Sprint 1",  period:"02/03 – 13/03", goal:"Auth + Onboarding"},
+  {sprint:"Sprint 2",  period:"16/03 – 27/03", goal:"Event Creation v1"},
+  {sprint:"Sprint 3",  period:"30/03 – 10/04", goal:"Rules Management"},
+  {sprint:"Sprint 4",  period:"13/04 – 24/04", goal:"Standings + Teams"},
+  {sprint:"Sprint 5",  period:"27/04 – 08/05", goal:"Feature Tier System"},
+  {sprint:"Sprint 6",  period:"11/05 – 22/05", goal:"Leaderboard + Notifications"},
+  {sprint:"Sprint 7",  period:"25/05 – 05/06", goal:"Activities + 3rd Party API"},
+  {sprint:"Sprint 8",  period:"08/06 – 19/06", goal:"Certificate + Awards"},
+  {sprint:"Sprint 9",  period:"22/06 – 03/07", goal:"Performance + Polish"},
+  {sprint:"Sprint 10", period:"06/07 – 17/07", goal:"Bug Fix + Load Test"},
+  {sprint:"Sprint 11", period:"20/07 – 31/07", goal:"UAT Round 1"},
+  {sprint:"Sprint 12", period:"03/08 – 14/08", goal:"UAT Round 2 + Hardening"},
+  {sprint:"Sprint 13", period:"17/08 – 28/08", goal:"Production Launch"},
+];
+
+const DEFAULT_VENDORS = [
+  {id:uid(),vendor:"Atlassian",type:"Tools & Licenses",from:"02/03/2026",to:"28/08/2026",value:0,payment:"Monthly",owner:"Minh",status:"✅ Active",notes:"Jira + Confluence"},
+  {id:uid(),vendor:"Strava",type:"Third-party APIs",from:"",to:"",value:0,payment:"Annual",owner:"Phúc",status:"🔲 Pending",notes:"API integration"},
+  {id:uid(),vendor:"Garmin",type:"Third-party APIs",from:"",to:"",value:0,payment:"Annual",owner:"Phúc",status:"🔲 Pending",notes:"API - urgent"},
+  {id:uid(),vendor:"Suunto",type:"Third-party APIs",from:"",to:"",value:0,payment:"Annual",owner:"Phúc",status:"⛔ Blocked",notes:"Webhook chưa xử lý"},
+  {id:uid(),vendor:"BA Contractor",type:"Personnel (Nhân sự)",from:"",to:"",value:0,payment:"Monthly",owner:"Minh",status:"🔲 Hiring",notes:"Part-time ~20h/week"},
+  {id:uid(),vendor:"AWS/Cloud",type:"Infrastructure (Hạ tầng)",from:"",to:"",value:0,payment:"Monthly",owner:"Phúc",status:"🔲 Pending",notes:"Hosting + CDN"},
+];
+
+const DEFAULT_BUDGET = CATEGORIES.map(cat=>({category:cat,total:0,q1:0,q2:0,q3:0,notes:""}));
+const DEFAULT_SPRINT_BUDGET = SPRINT_META.map(s=>({...s,planned:0,notes:""}));
+
+let STATE = {
+  expenses: [],
+  budget: loadLocal('budget') || DEFAULT_BUDGET,
+  vendors: loadLocal('vendors') || DEFAULT_VENDORS,
+  sprintBudget: loadLocal('sprintBudget') || DEFAULT_SPRINT_BUDGET,
+  apiUrl: localStorage.getItem('apiUrl') || '',
+};
+STATE.expenses = loadLocal('expenses') || [];
+
+// ═══════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+}
+function fmtVND(n) {
+  n = Number(n) || 0;
+  if(n === 0) return '0 ₫';
+  return n.toLocaleString('vi-VN') + ' ₫';
+}
+function loadLocal(key) {
+  try { return JSON.parse(localStorage.getItem('uprace_'+key)); } catch{ return null; }
+}
+function saveLocal(key, val) {
+  localStorage.setItem('uprace_'+key, JSON.stringify(val));
+}
+function toast(msg, type='ok') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type==='err'?' err':type==='warn'?' warn':'');
+  t.textContent = (type==='ok'?'✅ ':type==='err'?'❌ ':'⚠️ ') + msg;
+  c.appendChild(t);
+  setTimeout(()=> t.remove(), 3500);
+}
+function setSyncStatus(state, msg) {
+  const dot = document.getElementById('syncDot');
+  const lbl = document.getElementById('syncStatus');
+  dot.className = 'sync-dot' + (state?' '+state:'');
+  lbl.textContent = msg;
+  if(state==='ok') document.getElementById('syncTime').textContent = 'Cập nhật: ' + new Date().toLocaleTimeString('vi-VN');
+}
+function statusBadge(s) {
+  if(!s) return '<span class="badge badge-gray">—</span>';
+  if(s.includes('✅')) return `<span class="badge badge-green">${s}</span>`;
+  if(s.includes('⛔')) return `<span class="badge badge-red">${s}</span>`;
+  if(s.includes('⏳')) return `<span class="badge badge-yellow">${s}</span>`;
+  if(s.includes('🔲')) return `<span class="badge badge-gray">${s}</span>`;
+  return `<span class="badge badge-blue">${s}</span>`;
+}
+function progressBar(spent, total) {
+  if(!total) return '<span class="td-mono" style="color:var(--text-soft)">—</span>';
+  const pct = spent/total;
+  const cls = pct>1?'over':pct>0.85?'warn':'';
+  return `<div class="progress-wrap">
+    <div class="progress-track"><div class="progress-fill ${cls}" style="width:${Math.min(pct*100,100).toFixed(0)}%"></div></div>
+    <div class="progress-label">${(pct*100).toFixed(1)}%</div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', ()=> {
+  // Fill sprint/cat selects
+  const sprintSel = document.getElementById('exp-sprint');
+  const filterSprint = document.getElementById('filter-sprint');
+  const filterCat = document.getElementById('filter-cat');
+  const catSel = document.getElementById('exp-cat');
+
+  SPRINTS.forEach(s => {
+    sprintSel.innerHTML += `<option>${s}</option>`;
+    filterSprint.innerHTML += `<option>${s}</option>`;
+  });
+  CATEGORIES.forEach(c => {
+    catSel.innerHTML += `<option>${c}</option>`;
+    filterCat.innerHTML += `<option>${c}</option>`;
+  });
+
+  // Default date to today
+  document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+
+  // Load API url
+  if(STATE.apiUrl) {
+    document.getElementById('api-url-input').value = STATE.apiUrl;
+    document.getElementById('sidebarApiUrl').textContent = STATE.apiUrl.replace('https://script.google.com/macros/s/','…/').slice(0,40)+'…';
+    loadData();
+  } else {
+    setSyncStatus('', 'localStorage mode');
+  }
+
+  renderAll();
+  calcTotal();
+});
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function showTab(tab) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  if(tab==='dashboard') renderDashboard();
+  if(tab==='expenses') renderExpenses();
+  if(tab==='budget') renderBudget();
+  if(tab==='sprint') renderSprintTable();
+  if(tab==='vendors') renderVendors();
+}
+
+// ═══════════════════════════════════════════════════════════
+// MODALS
+// ═══════════════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click', e=> { if(e.target===o) o.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════
+function renderAll() { renderDashboard(); renderExpenses(); renderBudget(); renderSprintTable(); renderVendors(); }
+
+function renderDashboard() {
+  const totalBudget = STATE.budget.reduce((s,b)=>s+Number(b.total||0),0);
+  const totalSpent = STATE.expenses.reduce((s,e)=>s+Number(e.total||0),0);
+  const remain = totalBudget - totalSpent;
+  const pct = totalBudget ? (totalSpent/totalBudget*100).toFixed(1) : 0;
+
+  document.getElementById('kpi-total').textContent = fmtVND(totalBudget);
+  document.getElementById('kpi-spent').textContent = fmtVND(totalSpent);
+  document.getElementById('kpi-spent-pct').textContent = totalBudget ? `${pct}% so với kế hoạch` : 'Chưa có kế hoạch';
+  document.getElementById('kpi-remain').textContent = fmtVND(remain);
+  document.getElementById('kpi-remain-label').textContent = remain < 0 ? '⛔ Vượt ngân sách!' : remain === 0 && totalBudget === 0 ? 'Chưa có dữ liệu' : 'Còn khả dụng';
+
+  // Sprint 5 spending
+  const s5spent = STATE.expenses.filter(e=>e.sprint==='Sprint 5').reduce((s,e)=>s+Number(e.total||0),0);
+  document.getElementById('kpi-sprint-spend').textContent = fmtVND(s5spent);
+
+  // Category table
+  const tbody = document.getElementById('tbl-category');
+  tbody.innerHTML = '';
+  const maxSpent = Math.max(...CATEGORIES.map(cat=>
+    STATE.expenses.filter(e=>e.category===cat).reduce((s,e)=>s+Number(e.total||0),0)), 1);
+
+  const chartEl = document.getElementById('categoryChart');
+  chartEl.innerHTML = '';
+
+  CATEGORIES.forEach(cat => {
+    const plan = Number((STATE.budget.find(b=>b.category===cat)||{}).total||0);
+    const spent = STATE.expenses.filter(e=>e.category===cat).reduce((s,e)=>s+Number(e.total||0),0);
+    const left = plan - spent;
+    const pctCat = plan ? spent/plan : 0;
+    const statusStr = pctCat > 1 ? '⛔ Vượt ngân sách' : pctCat > 0.85 ? '⚠️ Sắp hết' : spent > 0 ? '🟡 Đang dùng' : '✅ Chưa dùng';
+    const badgeCls = pctCat > 1 ? 'badge-red' : pctCat > 0.85 ? 'badge-yellow' : spent > 0 ? 'badge-yellow' : 'badge-green';
+
+    tbody.innerHTML += `<tr>
+      <td style="font-weight:500">${cat}</td>
+      <td class="td-right td-mono">${fmtVND(plan)}</td>
+      <td class="td-right td-mono" style="color:var(--accent)">${fmtVND(spent)}</td>
+      <td class="td-right td-mono" style="color:${left<0?'var(--red)':'inherit'}">${fmtVND(left)}</td>
+      <td class="td-center">${progressBar(spent,plan)}</td>
+      <td class="td-center"><span class="badge ${badgeCls}">${statusStr}</span></td>
+    </tr>`;
+
+    // mini bar
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    bar.style.height = Math.max((spent/maxSpent)*44, 4) + 'px';
+    bar.dataset.label = cat.split(' ')[0] + ' ' + fmtVND(spent);
+    if(pctCat > 1) bar.style.background = 'var(--red)';
+    else if(pctCat > 0.85) bar.style.background = 'var(--gold)';
+    chartEl.appendChild(bar);
+  });
+
+  // Sprint summary table
+  const stbody = document.getElementById('tbl-sprint-dash');
+  stbody.innerHTML = '';
+  SPRINT_META.forEach(sm => {
+    const splan = Number((STATE.sprintBudget.find(s=>s.sprint===sm.sprint)||{}).planned||0);
+    const sspent = STATE.expenses.filter(e=>e.sprint===sm.sprint).reduce((s,e)=>s+Number(e.total||0),0);
+    const sleft = splan - sspent;
+    const isCurrent = sm.sprint === 'Sprint 5' || sm.sprint === 'Sprint 6';
+    stbody.innerHTML += `<tr style="${isCurrent?'background:rgba(255,107,53,0.04);font-weight:500':''}">
+      <td class="td-mono">${sm.sprint}${isCurrent?'<span style="background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px;font-size:9px;margin-left:6px;font-family:var(--sans)">CURRENT</span>':''}</td>
+      <td style="color:var(--text-soft);font-size:12px">${sm.period}</td>
+      <td class="td-right td-mono">${splan?fmtVND(splan):'<span style="color:var(--text-soft)">—</span>'}</td>
+      <td class="td-right td-mono" style="color:var(--accent)">${sspent?fmtVND(sspent):'<span style="color:var(--text-soft)">—</span>'}</td>
+      <td class="td-right td-mono" style="color:${sleft<0?'var(--red)':'inherit'}">${splan?fmtVND(sleft):'<span style="color:var(--text-soft)">—</span>'}</td>
+      <td class="td-center">${progressBar(sspent,splan)}</td>
+    </tr>`;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPENSES
+// ═══════════════════════════════════════════════════════════
+function renderExpenses() {
+  const sprintF = document.getElementById('filter-sprint').value;
+  const catF = document.getElementById('filter-cat').value;
+  const q = document.getElementById('search-exp').value.toLowerCase();
+
+  let filtered = STATE.expenses.filter(e => {
+    if(sprintF && e.sprint !== sprintF) return false;
+    if(catF && e.category !== catF) return false;
+    if(q && !(`${e.desc||''} ${e.vendor||''} ${e.notes||''}`).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById('tbl-expenses');
+  document.getElementById('exp-count').textContent = `${filtered.length} mục`;
+  
+  if(!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><div class="empty-icon">📭</div><p>Chưa có chi tiêu nào. <a href="#" onclick="openModal('modal-add-expense')" style="color:var(--navy-light)">Thêm ngay</a></p></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map(e => `
+    <tr>
+      <td class="td-mono" style="font-size:11px">${e.sprint||'—'}</td>
+      <td><span style="font-size:11px;background:var(--surface2);padding:2px 7px;border-radius:4px;border:1px solid var(--border)">${e.category||'—'}</span></td>
+      <td style="color:var(--text-soft);font-size:12px">${e.date||'—'}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.desc||''}">${e.desc||'—'}</td>
+      <td style="color:var(--text-mid)">${e.vendor||'—'}</td>
+      <td class="td-right td-mono" style="color:var(--accent);font-weight:600">${fmtVND(e.total)}</td>
+      <td style="font-size:12px">${e.owner||'—'}</td>
+      <td class="td-center">${statusBadge(e.status)}</td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="btn btn-ghost btn-sm btn-icon" onclick="editExpense('${e.id}')" title="Sửa">✏️</button>
+          <button class="btn btn-danger btn-sm btn-icon" onclick="deleteExpense('${e.id}')" title="Xóa">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function calcTotal() {
+  const qty = parseFloat(document.getElementById('exp-qty').value)||0;
+  const price = parseFloat(document.getElementById('exp-price').value)||0;
+  document.getElementById('exp-total-display').value = fmtVND(qty * price);
+}
+
+function saveExpense() {
+  const id = document.getElementById('exp-edit-id').value;
+  const qty = parseFloat(document.getElementById('exp-qty').value)||0;
+  const price = parseFloat(document.getElementById('exp-price').value)||0;
+  const exp = {
+    id: id || uid(),
+    sprint: document.getElementById('exp-sprint').value,
+    category: document.getElementById('exp-cat').value,
+    date: document.getElementById('exp-date').value,
+    desc: document.getElementById('exp-desc').value,
+    vendor: document.getElementById('exp-vendor').value,
+    type: document.getElementById('exp-type').value,
+    qty, price, total: qty * price,
+    owner: document.getElementById('exp-owner').value,
+    status: document.getElementById('exp-status').value,
+    notes: document.getElementById('exp-notes').value,
+  };
+  if(!exp.sprint || !exp.category || !exp.desc) {
+    toast('Vui lòng điền đầy đủ Sprint, Danh Mục và Mô Tả', 'warn'); return;
+  }
+  if(id) {
+    STATE.expenses = STATE.expenses.map(e=> e.id===id ? exp : e);
+  } else {
+    STATE.expenses.push(exp);
+  }
+  saveLocal('expenses', STATE.expenses);
+  if(STATE.apiUrl) syncExpenseToSheets(exp, !!id);
+  closeModal('modal-add-expense');
+  toast(id ? 'Đã cập nhật chi tiêu' : 'Đã thêm chi tiêu');
+  renderAll();
+  resetExpenseForm();
+}
+
+function editExpense(id) {
+  const e = STATE.expenses.find(x=>x.id===id);
+  if(!e) return;
+  document.getElementById('expense-modal-title').textContent = '✏️ Sửa Chi Tiêu';
+  document.getElementById('exp-edit-id').value = e.id;
+  document.getElementById('exp-sprint').value = e.sprint||'';
+  document.getElementById('exp-cat').value = e.category||'';
+  document.getElementById('exp-date').value = e.date||'';
+  document.getElementById('exp-desc').value = e.desc||'';
+  document.getElementById('exp-vendor').value = e.vendor||'';
+  document.getElementById('exp-type').value = e.type||'';
+  document.getElementById('exp-qty').value = e.qty||1;
+  document.getElementById('exp-price').value = e.price||0;
+  document.getElementById('exp-owner').value = e.owner||'Minh';
+  document.getElementById('exp-status').value = e.status||'✅ Hoàn thành';
+  document.getElementById('exp-notes').value = e.notes||'';
+  calcTotal();
+  openModal('modal-add-expense');
+}
+
+function deleteExpense(id) {
+  if(!confirm('Xóa chi tiêu này?')) return;
+  STATE.expenses = STATE.expenses.filter(e=>e.id!==id);
+  saveLocal('expenses', STATE.expenses);
+  toast('Đã xóa'); renderAll();
+}
+
+function resetExpenseForm() {
+  document.getElementById('exp-edit-id').value = '';
+  document.getElementById('expense-modal-title').textContent = '➕ Thêm Chi Tiêu';
+  ['exp-sprint','exp-cat','exp-desc','exp-vendor','exp-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('exp-qty').value = 1;
+  document.getElementById('exp-price').value = 0;
+  document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('exp-type').value = 'Subscription';
+  document.getElementById('exp-owner').value = 'Minh';
+  document.getElementById('exp-status').value = '✅ Hoàn thành';
+  calcTotal();
+}
+
+// ═══════════════════════════════════════════════════════════
+// BUDGET PLAN
+// ═══════════════════════════════════════════════════════════
+function renderBudget() {
+  const tbody = document.getElementById('tbl-budget-edit');
+  tbody.innerHTML = STATE.budget.map((b,i) => `
+    <tr>
+      <td style="font-weight:500;padding:8px 14px">${b.category}</td>
+      <td class="td-right"><input type="number" class="bgt-input" data-i="${i}" data-f="total" value="${b.total||0}" min="0" oninput="updateBudgetField(${i},'total',this.value)" style="width:140px;text-align:right;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;color:#0000FF"></td>
+      <td class="td-right"><input type="number" class="bgt-input" data-i="${i}" data-f="q1" value="${b.q1||0}" min="0" oninput="updateBudgetField(${i},'q1',this.value)" style="width:120px;text-align:right;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;color:#0000FF"></td>
+      <td class="td-right"><input type="number" class="bgt-input" data-i="${i}" data-f="q2" value="${b.q2||0}" min="0" oninput="updateBudgetField(${i},'q2',this.value)" style="width:120px;text-align:right;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;color:#0000FF"></td>
+      <td class="td-right"><input type="number" class="bgt-input" data-i="${i}" data-f="q3" value="${b.q3||0}" min="0" oninput="updateBudgetField(${i},'q3',this.value)" style="width:120px;text-align:right;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;color:#0000FF"></td>
+      <td><input type="text" value="${b.notes||''}" oninput="updateBudgetField(${i},'notes',this.value)" style="width:100%;padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px" placeholder="Ghi chú..."></td>
+    </tr>
+  `).join('');
+  updateBudgetSums();
+}
+
+function updateBudgetField(i, field, val) {
+  STATE.budget[i][field] = field==='notes' ? val : Number(val)||0;
+  updateBudgetSums();
+}
+
+function updateBudgetSums() {
+  ['total','q1','q2','q3'].forEach(f => {
+    const sum = STATE.budget.reduce((s,b)=>s+Number(b[f]||0),0);
+    const el = document.getElementById(`bgt-${f}-sum`);
+    if(el) el.textContent = fmtVND(sum);
+  });
+}
+
+function saveBudget() {
+  saveLocal('budget', STATE.budget);
+  if(STATE.apiUrl) {
+    apiPost({action:'saveBudget', rows: STATE.budget})
+      .then(()=> toast('Đã lưu ngân sách lên Google Sheets'))
+      .catch(()=> toast('Lưu local thành công (Sheets sync thất bại)', 'warn'));
+  } else {
+    toast('Đã lưu ngân sách (localStorage)');
+  }
+  renderDashboard();
+}
+
+function resetBudgetForm() {
+  if(!confirm('Reset về 0 toàn bộ?')) return;
+  STATE.budget = DEFAULT_BUDGET;
+  saveLocal('budget', STATE.budget);
+  renderBudget(); renderDashboard();
+  toast('Đã reset ngân sách');
+}
+
+// ═══════════════════════════════════════════════════════════
+// SPRINT TABLE
+// ═══════════════════════════════════════════════════════════
+function renderSprintTable() {
+  const tbody = document.getElementById('tbl-sprint');
+  tbody.innerHTML = SPRINT_META.map((sm,i) => {
+    const sb = STATE.sprintBudget[i] || {};
+    const planned = Number(sb.planned||0);
+    const spent = STATE.expenses.filter(e=>e.sprint===sm.sprint).reduce((s,e)=>s+Number(e.total||0),0);
+    const diff = planned - spent;
+    const isCurrent = sm.sprint==='Sprint 5'||sm.sprint==='Sprint 6';
+    return `<tr style="${isCurrent?'background:rgba(255,107,53,0.04)':''}">
+      <td class="td-mono" style="font-weight:${isCurrent?'700':'400'}">${sm.sprint}${isCurrent?'<span style="background:var(--accent);color:#fff;border-radius:4px;padding:1px 5px;font-size:9px;margin-left:6px;font-family:var(--sans)">NOW</span>':''}</td>
+      <td style="color:var(--text-soft);font-size:12px">${sm.period}</td>
+      <td class="td-right"><input type="number" value="${planned}" min="0" oninput="updateSprintBudget(${i},this.value)" style="width:130px;text-align:right;padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-family:var(--mono);font-size:12px;color:#0000FF"></td>
+      <td class="td-right td-mono" style="color:var(--accent)">${spent?fmtVND(spent):'<span style="color:var(--text-soft)">—</span>'}</td>
+      <td class="td-right td-mono" style="color:${diff<0?'var(--red)':'inherit'}">${planned?fmtVND(diff):'<span style="color:var(--text-soft)">—</span>'}</td>
+      <td class="td-center">${progressBar(spent,planned)}</td>
+      <td style="font-size:12px;color:var(--text-mid)">${sm.goal}</td>
+      <td><input type="text" value="${sb.notes||''}" oninput="updateSprintNote(${i},this.value)" style="width:100%;padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:11px" placeholder="Ghi chú..."></td>
+    </tr>`;
+  }).join('');
+}
+
+function updateSprintBudget(i, val) {
+  STATE.sprintBudget[i].planned = Number(val)||0;
+  saveLocal('sprintBudget', STATE.sprintBudget);
+}
+function updateSprintNote(i, val) {
+  STATE.sprintBudget[i].notes = val;
+  saveLocal('sprintBudget', STATE.sprintBudget);
+}
+
+// ═══════════════════════════════════════════════════════════
+// VENDORS
+// ═══════════════════════════════════════════════════════════
+function renderVendors() {
+  const tbody = document.getElementById('tbl-vendors');
+  if(!STATE.vendors.length) {
+    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><div class="empty-icon">🤝</div><p>Chưa có vendor nào.</p></div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML = STATE.vendors.map(v => `
+    <tr>
+      <td style="font-weight:600">${v.vendor}</td>
+      <td style="font-size:11px"><span style="background:var(--surface2);padding:2px 7px;border-radius:4px;border:1px solid var(--border)">${v.type}</span></td>
+      <td style="font-size:12px;color:var(--text-soft)">${v.from||'—'}</td>
+      <td style="font-size:12px;color:var(--text-soft)">${v.to||'—'}</td>
+      <td class="td-right td-mono">${v.value?fmtVND(v.value):'<span style="color:var(--text-soft)">TBD</span>'}</td>
+      <td style="font-size:12px">${v.owner||'—'}</td>
+      <td class="td-center">${statusBadge(v.status)}</td>
+      <td style="font-size:12px;color:var(--text-soft)">${v.notes||''}</td>
+    </tr>
+  `).join('');
+}
+
+function saveVendor() {
+  const v = {
+    id: uid(),
+    vendor: document.getElementById('v-name').value,
+    type: document.getElementById('v-type').value,
+    from: document.getElementById('v-from').value,
+    to: document.getElementById('v-to').value,
+    value: Number(document.getElementById('v-value').value)||0,
+    owner: document.getElementById('v-owner').value,
+    status: document.getElementById('v-status').value,
+    notes: document.getElementById('v-notes').value,
+  };
+  if(!v.vendor) { toast('Nhập tên vendor', 'warn'); return; }
+  STATE.vendors.push(v);
+  saveLocal('vendors', STATE.vendors);
+  closeModal('modal-add-vendor');
+  toast('Đã thêm vendor');
+  renderVendors();
+  ['v-name','v-from','v-to','v-notes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('v-value').value=0;
+}
+
+// ═══════════════════════════════════════════════════════════
+// GOOGLE SHEETS API
+// ═══════════════════════════════════════════════════════════
+async function apiGet(params) {
+  const url = new URL(STATE.apiUrl);
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+  const r = await fetch(url.toString());
+  return r.json();
+}
+
+async function apiPost(body) {
+  const r = await fetch(STATE.apiUrl, {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+  return r.json();
+}
+
+async function syncExpenseToSheets(exp, isUpdate) {
+  try {
+    if(isUpdate) {
+      await apiPost({action:'updateExpense', id: exp.id, row: exp});
+    } else {
+      await apiPost({action:'addExpense', row: {
+        Sprint:exp.sprint, Category:exp.category, Date:exp.date,
+        Description:exp.desc, Vendor:exp.vendor, Type:exp.type,
+        Qty:exp.qty, UnitPrice:exp.price, Total:exp.total,
+        Owner:exp.owner, Status:exp.status, Notes:exp.notes
+      }});
+    }
+    setSyncStatus('ok', 'Đồng bộ Google Sheets');
+  } catch(e) {
+    setSyncStatus('err', 'Lỗi sync — dữ liệu đã lưu local');
+  }
+}
+
+async function loadData() {
+  if(!STATE.apiUrl) return;
+  setSyncStatus('loading', 'Đang tải từ Google Sheets...');
+  try {
+    const data = await apiGet({action:'getAll'});
+    // Map sheets data back
+    if(Array.isArray(data.expenses) && data.expenses.length) {
+      STATE.expenses = data.expenses.map(row => ({
+        id: row.ID || uid(),
+        sprint: row.Sprint, category: row.Category, date: row.Date,
+        desc: row.Description, vendor: row.Vendor, type: row.Type,
+        qty: row.Qty, price: row.UnitPrice, total: row.Total,
+        owner: row.Owner, status: row.Status, notes: row.Notes,
+      }));
+      saveLocal('expenses', STATE.expenses);
+    }
+    if(Array.isArray(data.budget) && data.budget.length) {
+      STATE.budget = data.budget.map(row => ({
+        category: row.Category, total: row.Total,
+        q1: row.Q1, q2: row.Q2, q3: row.Q3, notes: row.Notes,
+      }));
+      saveLocal('budget', STATE.budget);
+    }
+    setSyncStatus('ok', 'Đã đồng bộ từ Google Sheets');
+    renderAll();
+  } catch(e) {
+    setSyncStatus('err', 'Không thể kết nối Google Sheets');
+    toast('Lỗi kết nối Sheets, dùng dữ liệu local', 'warn');
+  }
+}
+
+function saveApiUrl() {
+  const url = document.getElementById('api-url-input').value.trim();
+  if(!url || !url.includes('script.google.com')) {
+    toast('URL không hợp lệ — phải là Apps Script Web App URL', 'err'); return;
+  }
+  STATE.apiUrl = url;
+  localStorage.setItem('apiUrl', url);
+  document.getElementById('sidebarApiUrl').textContent = url.slice(0,50)+'…';
+  toast('Đã lưu URL');
+  loadData();
+}
+
+async function testConnection() {
+  const url = document.getElementById('api-url-input').value.trim();
+  if(!url) { toast('Nhập URL trước', 'warn'); return; }
+  setSyncStatus('loading', 'Đang test kết nối...');
+  try {
+    const r = await fetch(url + '?action=getAll');
+    if(r.ok) {
+      setSyncStatus('ok', 'Kết nối thành công!');
+      toast('✅ Google Sheets kết nối OK');
+    } else throw new Error();
+  } catch {
+    setSyncStatus('err', 'Kết nối thất bại');
+    toast('Lỗi kết nối. Kiểm tra URL và quyền truy cập.', 'err');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════
+function exportCSV() {
+  const headers = ['Sprint','Danh Mục','Ngày','Mô Tả','Vendor','Loại','Số Lượng','Đơn Giá','Thành Tiền','Người PT','Trạng Thái','Ghi Chú'];
+  const rows = STATE.expenses.map(e => [
+    e.sprint, e.category, e.date, e.desc, e.vendor, e.type,
+    e.qty, e.price, e.total, e.owner, e.status, e.notes
+  ].map(v => `"${String(v||'').replace(/"/g,'""')}"`).join(','));
+
+  const csv = [headers.join(','), ...rows].join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `UpRace_Budget_${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  toast('Đã export CSV (' + STATE.expenses.length + ' mục)');
+}
+
+function clearAndReset() {
+  if(!confirm('Xóa TOÀN BỘ dữ liệu local? Không thể hoàn tác!')) return;
+  ['expenses','budget','vendors','sprintBudget'].forEach(k => localStorage.removeItem('uprace_'+k));
+  location.reload();
+}
+</script>
+</body>
+</html>
